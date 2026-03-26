@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("USER")
+  createdAt DateTime @default(now())
+
+  assets      Asset[]
+  riskAssess  RiskAssessment[]
+  auditLogs   AuditLog[]
+}
+
+model Asset {
+  id             String   @id @default(cuid())
+  name           String
+  category       String
+  classification String   @default("INTERNAL")
+  status         String   @default("ACTIVE")
+  owner          String
+  location       String
+  description    String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  createdBy   User   @relation(fields: [createdById], references: [id])
+  createdById String
+
+  riskAssessments RiskAssessment[]
+}
+
+model RiskAssessment {
+  id            String   @id @default(cuid())
+  threat        String
+  vulnerability String
+  likelihood    Int
+  impact        Int
+  riskLevel     String
+  mitigation    String   @default("")
+  assessedAt    DateTime @default(now())
+
+  asset        Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  assetId      String
+  assessedBy   User   @relation(fields: [assessedById], references: [id])
+  assessedById String
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  target    String
+  detail    String   @default("")
+  timestamp DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+}
